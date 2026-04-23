@@ -1,0 +1,20 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "-aDM_S7lV3jhlGkfx4ARb"
+uri = "file://artifacts/campus-parlour/src/assets/hero.png"
+type = "image"
+title = "Chic modern salon interior"
+
+[[generated]]
+id = "zr2p5VXLa-PvnVr8kTqES"
+uri = "file://artifacts/campus-parlour/src/assets/about.png"
+type = "image"
+title = "Indian woman post-treatment"
+
+[[generated]]
+id = "uN2O3slPqYBv6AoVRNr1_"
+uri = "file://artifacts/campus-parlour/src/assets/products.png"
+type = "image"
+title = "Luxury beauty products"

@@ -1,0 +1,180 @@
+Create a modern, premium full-stack salon website called "Campus Parlour" inspired by luxury salon websites like Studio11.
+
+-----------------------------------
+🎯 PROJECT GOAL:
+Build a professional, high-converting salon website with a premium UI, service pricing, and a working appointment booking system with discount logic.
+
+-----------------------------------
+🛠️ TECH STACK:
+
+Frontend:
+- HTML, CSS, JavaScript (Vanilla)
+- Fully responsive (mobile-first)
+- Modern luxury UI (glassmorphism, gradients: pink, gold, black)
+
+Backend:
+- Python Flask
+- Booking system with discount calculation
+
+-----------------------------------
+🎨 DESIGN STYLE:
+
+- Elegant, minimal, premium feel
+- Hero banner with tagline:
+   "Feel Beautiful. Look Confident."
+- Smooth animations (hover, fade, transitions)
+- Card-based layout for services
+- Highlight pricing clearly
+
+-----------------------------------
+📌 WEBSITE SECTIONS:
+
+1. 🏠 HERO SECTION:
+- Background salon image
+- Heading: "Campus Parlour"
+- Subheading: "Your Beauty, Our Passion"
+- CTA: "Book Appointment"
+
+-----------------------------------
+2. 💇 SERVICES + PRICING SECTION:
+
+Display all services in categorized cards with price:
+
+💇 Hair Services:
+- Hair Cut – ₹900
+- Hair Cut (Senior Stylist) – ₹1300
+- Hair Wash & Blow Dry – ₹500
+- Hair Spa – ₹1800
+- Hair Smoothening – ₹5000
+- Hair Straightening – ₹6000
+- Hair Coloring – ₹3500
+
+💆 Skin Care:
+- Basic Facial – ₹1200
+- Fruit Facial – ₹1600
+- Gold Facial – ₹2500
+- Diamond Facial – ₹3500
+- Cleanup – ₹800
+
+🧖 Body Care:
+- Full Body Wax – ₹3000
+- Half Arms Wax – ₹900
+- Full Legs Wax – ₹1500
+- Bleach (Face) – ₹700
+
+💅 Nail Services:
+- Manicure – ₹1200
+- Pedicure – ₹1500
+- Nail Art – ₹900
+- Gel Polish – ₹1800
+
+💄 Makeup:
+- Light Makeup – ₹3000
+- Party Makeup – ₹7000
+- Bridal Makeup – ₹20000
+
+👁️ Threading:
+- Eyebrow – ₹100
+- Upper Lips – ₹80
+- Full Face – ₹300
+
+🎁 Extras:
+- Head Massage – ₹800
+- Hair Oil Massage – ₹700
+- Saree Draping – ₹1200
+
+-----------------------------------
+🔥 SPECIAL FEATURE (IMPORTANT):
+
+🎉 FIRST USER DISCOUNT SYSTEM:
+
+- If user is booking for the first time:
+   Apply 50% discount
+- Show:
+   Original Price
+   Discounted Price
+- Display message:
+   "🎉 Congrats! You got 50% OFF on your first booking"
+
+-----------------------------------
+📅 BOOK APPOINTMENT SECTION:
+
+Form Fields:
+- Name
+- Phone
+- Select Service (dropdown)
+- Date
+
+On submit:
+- Calculate price based on service
+- Apply 50% discount (only once per user)
+- Show final price
+- Save booking in backend (JSON or file)
+
+-----------------------------------
+⭐ EXTRA UI FEATURES:
+
+- Dark / Light mode toggle (localStorage)
+- Animated emoji or success popup after booking
+- Smooth scrolling
+- Highlight discounted price in green
+- Strike-through original price
+
+-----------------------------------
+🧠 BACKEND (Flask):
+
+Routes:
+- "/" → render homepage
+- "/book" → handle POST request
+
+Logic:
+- Store users in file (phone-based identification)
+- Check if user exists:
+   IF new → apply discount
+   ELSE → normal price
+
+Return JSON:
+{
+  "success": true,
+  "original_price": 1000,
+  "final_price": 500,
+  "discount_applied": true
+}
+
+-----------------------------------
+📁 PROJECT STRUCTURE:
+
+/project
+  /static
+    style.css
+    script.js
+  /templates
+    index.html
+  app.py
+  data.json
+
+-----------------------------------
+💻 OUTPUT REQUIRED:
+
+- Complete working code:
+   index.html
+   style.css
+   script.js
+   app.py
+- Proper comments
+- Beginner-friendly structure
+
+-----------------------------------
+🚀 BONUS (Optional Advanced):
+
+- Admin panel to view bookings
+- Payment integration (Razorpay)
+- Email confirmation
+- Booking history
+
+-----------------------------------
+IMPORTANT:
+
+- UI must look premium and real
+- Code must be clean and easy
+- Focus on real-world usability
