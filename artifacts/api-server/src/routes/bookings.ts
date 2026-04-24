@@ -1,5 +1,4 @@
 import { Router, type IRouter } from "express";
-import { db, servicesTable, bookingsTable } from "@workspace/db";
 import {
   CheckDiscountQueryParams,
   CheckDiscountResponse,
@@ -8,20 +7,14 @@ import {
   ListBookingsResponse,
   GetBookingStatsResponse,
 } from "@workspace/api-zod";
-import { eq, desc, sql } from "drizzle-orm";
+import {
+  createBookingRecord,
+  getBookingStatsRecord,
+  getDiscountForPhone,
+  listBookingRecords,
+} from "../lib/store";
 
 const router: IRouter = Router();
-
-const DISCOUNT_PERCENT = 50;
-
-async function isFirstTime(phone: string): Promise<boolean> {
-  const existing = await db
-    .select({ id: bookingsTable.id })
-    .from(bookingsTable)
-    .where(eq(bookingsTable.phone, phone))
-    .limit(1);
-  return existing.length === 0;
-}
 
 router.get("/bookings/check-discount", async (req, res) => {
   const parsed = CheckDiscountQueryParams.safeParse(req.query);
@@ -29,20 +22,16 @@ router.get("/bookings/check-discount", async (req, res) => {
     res.status(400).json({ error: "Invalid phone" });
     return;
   }
-  const firstTime = await isFirstTime(parsed.data.phone);
+  const { firstTime, discountPercent } = await getDiscountForPhone(parsed.data.phone);
   const data = CheckDiscountResponse.parse({
     firstTime,
-    discountPercent: firstTime ? DISCOUNT_PERCENT : 0,
+    discountPercent,
   });
   res.json(data);
 });
 
 router.get("/bookings", async (_req, res) => {
-  const rows = await db
-    .select()
-    .from(bookingsTable)
-    .orderBy(desc(bookingsTable.createdAt))
-    .limit(100);
+  const rows = await listBookingRecords();
   const data = ListBookingsResponse.parse(
     rows.map((b) => ({
       id: b.id,
@@ -69,37 +58,29 @@ router.post("/bookings", async (req, res) => {
   }
   const { name, phone, serviceId, date, time } = parsed.data;
 
-  const svc = await db
-    .select()
-    .from(servicesTable)
-    .where(eq(servicesTable.id, serviceId))
-    .limit(1);
-  if (svc.length === 0) {
-    res.status(404).json({ error: "Service not found" });
-    return;
-  }
-  const service = svc[0]!;
-  const original = service.price;
-  const firstTime = await isFirstTime(phone);
-  const final = firstTime
-    ? Math.round((original * (100 - DISCOUNT_PERCENT)) / 100)
-    : original;
-
-  const inserted = await db
-    .insert(bookingsTable)
-    .values({
+  let created;
+  try {
+    created = await createBookingRecord({
       name,
       phone,
       serviceId,
-      serviceName: service.name,
       date,
       time,
-      originalPrice: original,
-      finalPrice: final,
-      discountApplied: firstTime,
-    })
-    .returning();
-  const b = inserted[0]!;
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Service not found") {
+      res.status(404).json({ error: "Service not found" });
+      return;
+    }
+
+    throw error;
+  }
+
+  if (!created) {
+    res.status(404).json({ error: "Service not found" });
+    return;
+  }
+  const { booking: b, firstTime } = created;
 
   const data = CreateBookingResponse.parse({
     success: true,
@@ -124,32 +105,13 @@ router.post("/bookings", async (req, res) => {
 });
 
 router.get("/bookings/stats", async (_req, res) => {
-  const totalRow = await db
-    .select({
-      count: sql<number>`cast(count(*) as int)`,
-      revenue: sql<number>`cast(coalesce(sum(${bookingsTable.finalPrice}), 0) as int)`,
-      discounts: sql<number>`cast(coalesce(sum(case when ${bookingsTable.discountApplied} then 1 else 0 end), 0) as int)`,
-      uniques: sql<number>`cast(count(distinct ${bookingsTable.phone}) as int)`,
-    })
-    .from(bookingsTable);
-
-  const topRow = await db
-    .select({
-      name: bookingsTable.serviceName,
-      count: sql<number>`cast(count(*) as int)`,
-    })
-    .from(bookingsTable)
-    .groupBy(bookingsTable.serviceName)
-    .orderBy(sql`count(*) desc`)
-    .limit(1);
-
-  const t = totalRow[0]!;
+  const stats = await getBookingStatsRecord();
   const data = GetBookingStatsResponse.parse({
-    totalBookings: t.count,
-    uniqueCustomers: t.uniques,
-    totalRevenue: t.revenue,
-    firstTimeDiscountsGiven: t.discounts,
-    topService: topRow[0]?.name ?? null,
+    totalBookings: stats.totalBookings,
+    uniqueCustomers: stats.uniqueCustomers,
+    totalRevenue: stats.totalRevenue,
+    firstTimeDiscountsGiven: stats.firstTimeDiscountsGiven,
+    topService: stats.topService,
   });
   res.json(data);
 });

@@ -1,3 +1,5 @@
+import path from "node:path";
+import { existsSync } from "node:fs";
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -5,6 +7,16 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
+const frontendDistDir = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "campus-parlour",
+  "dist",
+  "public",
+);
+const frontendIndexFile = path.join(frontendDistDir, "index.html");
+const hasFrontendBuild = existsSync(frontendIndexFile);
 
 app.use(
   pinoHttp({
@@ -30,5 +42,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+if (hasFrontendBuild) {
+  app.use(express.static(frontendDistDir));
+
+  app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+    res.sendFile(frontendIndexFile);
+  });
+}
 
 export default app;

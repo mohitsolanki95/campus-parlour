@@ -1,25 +1,12 @@
 import { Router, type IRouter } from "express";
-import { db, servicesTable } from "@workspace/db";
 import { ListServicesResponse } from "@workspace/api-zod";
-import { asc } from "drizzle-orm";
+import { getCategoryOrder, listServicesRecords } from "../lib/store";
 
 const router: IRouter = Router();
 
-const CATEGORY_ORDER = [
-  "Hair Services",
-  "Skin Care",
-  "Body Care",
-  "Nail Services",
-  "Makeup",
-  "Threading",
-  "Extras",
-];
-
 router.get("/services", async (_req, res) => {
-  const rows = await db
-    .select()
-    .from(servicesTable)
-    .orderBy(asc(servicesTable.sortOrder), asc(servicesTable.id));
+  const rows = await listServicesRecords();
+  const categoryOrder = getCategoryOrder();
 
   const grouped = new Map<
     string,
@@ -36,7 +23,7 @@ router.get("/services", async (_req, res) => {
     });
   }
 
-  const ordered = CATEGORY_ORDER.filter((c) => grouped.has(c)).map(
+  const ordered = categoryOrder.filter((c) => grouped.has(c)).map(
     (category) => ({
       category,
       services: grouped.get(category)!,
@@ -44,7 +31,7 @@ router.get("/services", async (_req, res) => {
   );
 
   for (const [cat, services] of grouped) {
-    if (!CATEGORY_ORDER.includes(cat)) ordered.push({ category: cat, services });
+    if (!categoryOrder.includes(cat)) ordered.push({ category: cat, services });
   }
 
   const data = ListServicesResponse.parse(ordered);
